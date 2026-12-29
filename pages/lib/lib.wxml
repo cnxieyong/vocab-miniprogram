@@ -1,0 +1,75 @@
+<view class="pg" style="padding-top:{{top}}px">
+  <view class="h1">资料</view>
+  <!-- 背单词 -->
+  <view class="due">
+    <view class="due-hd">
+      <text class="due-t1">背单词</text>
+      <text class="plan tap" bindtap="changePlan">每天 {{daily}} 个新词 · 改</text>
+    </view>
+    <view class="nums">
+      <view class="num"><text class="due-n">{{sm.due}}</text><text class="due-t">今天复习</text></view>
+      <view class="num"><text class="due-n">{{sm.newToday}}</text><text class="due-t">今天新学</text></view>
+      <view class="num"><text class="due-n">{{sm.mastered}}</text><text class="due-t">已掌握</text></view>
+    </view>
+    <view class="btn tap" wx:if="{{sm.due}}" data-m="review" bindtap="goWords">先复习 {{sm.due}} 个</view>
+    <view class="btn tap" wx:elif="{{sm.newToday}}" data-m="new" bindtap="goWords">学 {{sm.newToday}} 个新词</view>
+    <view class="btn tap off" wx:elif="{{!sm.total}}">生词本还是空的</view>
+    <view class="btn2 tap" wx:elif="{{sm.newN}}" data-m="more" bindtap="goWords">今天背完了 · 再学一组</view>
+    <view class="btn tap off" wx:else>今天背完了</view>
+    <view class="sub-t" wx:if="{{sm.due && sm.newToday}}">复习完还有 {{sm.newToday}} 个新词</view>
+  </view>
+
+  <!-- 记忆曲线 -->
+  <view class="cv" wx:if="{{sm.total}}">
+    <view class="cv-t">记忆曲线</view>
+    <view class="mute">学完第二天复习，之后每次答对，间隔拉长：1、2、4、7、15、30、60 天；答错就退回来。连续 7 轮全对算掌握。</view>
+    <view class="lad">
+      <view wx:for="{{cv.ladder}}" wx:key="k" class="col">
+        <text class="cn">{{item.n || ''}}</text>
+        <view class="cb {{item.k === 'new' ? 'nw' : item.k === 'done' ? 'dn' : ''}}" style="height:{{item.h}}%"></view>
+        <text class="cl">{{item.t}}</text>
+      </view>
+    </view>
+    <view class="cv-t2">接下来 7 天要复习</view>
+    <view class="lad wk">
+      <view wx:for="{{cv.week}}" wx:key="d" class="col">
+        <text class="cn">{{item.n || ''}}</text>
+        <view class="cb wb" style="height:{{item.h}}%"></view>
+        <text class="cl">{{item.t}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="h2 h2r">生词本 · {{words.length}}<text class="link tap" wx:if="{{words.length}}" bindtap="exportWords">导出</text></view>
+  <view wx:if="{{!words.length}}" class="empty">学习时点当前句里的单词，就能查意思、加进来</view>
+  <view wx:for="{{words}}" wx:key="w" class="row tap" data-w="{{item.w}}" data-t="{{item.t}}" bindtap="say" bindlongpress="more">
+    <view class="row-l">
+      <view><text class="w">{{item.t}}</text><text class="mute" wx:if="{{item.ph}}">  /{{item.ph}}/</text></view>
+      <view class="m">{{item.m || '（还没查到意思）'}}</view>
+      <view class="e" wx:if="{{item.e}}">{{item.e}}</view>
+    </view>
+    <text class="d {{item.now ? 'now' : ''}}">{{item.dueTxt}}</text>
+  </view>
+  <view wx:if="{{words.length}}" class="mute" style="margin-top:20rpx">点一下听发音；长按可以标熟词、从头再背或删掉。</view>
+
+  <view class="h2">难句 · {{hard.length}}</view>
+  <view wx:if="{{!hard.length}}" class="empty">跟读打分低于 70 分的句子会自动放到这里，练到 70 分以上就出去了</view>
+  <view wx:for="{{hard}}" wx:key="k" class="row tap" data-k="{{item.k}}" bindtap="hardGo" bindlongpress="hardMore">
+    <view class="row-l">
+      <view class="nq">{{item.en}}</view>
+      <view class="e" wx:if="{{item.title}}">{{item.title}}</view>
+    </view>
+    <text class="d now">{{item.s}} 分</text>
+  </view>
+  <view wx:if="{{hard.length}}" class="mute" style="margin-top:20rpx">点一下回到这句再练；长按可以移出。</view>
+
+  <view class="h2">笔记 · {{notes.length}}</view>
+  <view wx:if="{{!notes.length}}" class="empty">还没有笔记。播放页底部点「笔记」写。</view>
+  <view wx:for="{{notes}}" wx:key="k" class="row tap" data-k="{{item.k}}" bindtap="noteMore">
+    <view class="row-l">
+      <view class="nq">{{item.q}}</view>
+      <view class="m">{{item.t}}</view>
+      <view class="e" wx:if="{{item.title}}">{{item.title}}</view>
+    </view>
+  </view>
+</view>

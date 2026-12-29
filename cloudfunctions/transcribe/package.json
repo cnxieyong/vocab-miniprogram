@@ -1,0 +1,11 @@
+{
+  "name": "transcribe",
+  "version": "1.1.0",
+  "description": "小程序云函数：跟读打分（腾讯云口语评测新版），以及旧版的视频云端听写",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "ws": "~8.18.0",
+    "jimp": "0.22.12"
+  }
+}

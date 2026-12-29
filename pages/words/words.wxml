@@ -1,0 +1,87 @@
+<view class="pg wpg" style="padding-top:{{status + 10}}px">
+  <view class="top">
+    <view class="sq tap" bindtap="quit"><image class="ico" src="/assets/fr/back-acc.svg" /></view>
+    <view class="tt">{{title}} <text class="mute" wx:if="{{!result}}">{{counter}}</text></view>
+    <view class="sq tap" wx:if="{{!result}}" bindtap="known"><text class="acc kn">熟词</text></view>
+    <view class="sq" wx:else></view>
+  </view>
+  <view class="bar"><view class="bar-i" style="width:{{pct}}%"></view></view>
+
+  <block wx:if="{{!result && w}}">
+    <view class="steps">
+      <view wx:for="{{steps}}" wx:key="k" class="st {{item.st}}">{{item.t}}</view>
+    </view>
+
+    <!-- 学习 -->
+    <view wx:if="{{step === 'study'}}" class="card">
+      <view class="big tap" bindtap="say">{{w.t}}</view>
+      <view class="say tap" bindtap="say"><image class="ico s" src="/assets/fr/ear-acc.svg" /><text>{{w.ph ? '/' + w.ph + '/' : '听发音'}}</text></view>
+      <view class="mean"><view wx:for="{{w.lines}}" wx:key="index">{{item}}</view></view>
+      <view class="ex tap" wx:if="{{w.e}}" bindtap="sayE">
+        <view>{{w.e}}</view>
+        <view class="mute">{{w.from ? '出自《' + w.from + '》 · ' : ''}}点一下听整句</view>
+      </view>
+      <view class="btn2 tap go" wx:if="{{w.src}}" bindtap="goSource">看视频里这一句</view>
+      <view class="btn tap go" bindtap="next">记住了，开始练</view>
+    </view>
+
+    <!-- 英义：看英文选中文 -->
+    <view wx:if="{{step === 'meaning'}}" class="card">
+      <view class="q">这个词是什么意思？</view>
+      <view class="big tap" bindtap="say">{{w.t}}</view>
+      <view class="say tap" bindtap="say"><image class="ico s" src="/assets/fr/ear-acc.svg" /><text>{{w.ph ? '/' + w.ph + '/' : '听发音'}}</text></view>
+      <view class="opts">
+        <view wx:for="{{opts}}" wx:key="w" class="opt tap {{picked >= 0 && item.right ? 'ok' : ''}} {{picked === index && !item.right ? 'bad' : ''}}" data-i="{{index}}" bindtap="pick">{{item.m}}</view>
+      </view>
+      <view class="btn tap go" wx:if="{{picked >= 0 && !opts[picked].right}}" bindtap="next">记下了，继续</view>
+    </view>
+
+    <!-- 选英：看中文选英文 -->
+    <view wx:if="{{step === 'pick'}}" class="card">
+      <view class="q">哪个词是这个意思？</view>
+      <view class="cn">{{w.short}}</view>
+      <view class="opts">
+        <view wx:for="{{opts}}" wx:key="w" class="opt en tap {{picked >= 0 && item.right ? 'ok' : ''}} {{picked === index && !item.right ? 'bad' : ''}}" data-i="{{index}}" bindtap="pick">{{item.t}}</view>
+      </view>
+      <view class="btn tap go" wx:if="{{picked >= 0 && !opts[picked].right}}" bindtap="next">记下了，继续</view>
+    </view>
+
+    <!-- 拼写 -->
+    <view wx:if="{{step === 'spell'}}" class="card">
+      <view class="q">拼出这个词</view>
+      <view class="cn">{{w.short || '（没有中文意思）'}}</view>
+      <view class="ex" wx:if="{{w.cloze}}">{{w.cloze}}</view>
+      <view class="say tap" bindtap="say"><image class="ico s" src="/assets/fr/ear-acc.svg" /><text>听发音</text></view>
+      <input class="sp {{spellDone ? (spellRight ? 'ok' : 'bad') : ''}}" value="{{input}}" focus="{{focus}}" disabled="{{spellDone}}"
+        placeholder="在这里拼" confirm-type="done" bindinput="onInput" bindconfirm="check" adjust-position="{{true}}"
+        auto-capitalize="none" />
+      <view class="ans" wx:if="{{spellDone && !spellRight}}">{{spellClose ? '差一个字母，' : ''}}正确是 <text class="b">{{w.t}}</text></view>
+      <view class="ans okt" wx:if="{{spellDone && spellRight}}">拼对了</view>
+      <view class="say tap" wx:if="{{spellDone && w.src}}" bindtap="goSource"><text>看视频里这一句</text></view>
+      <view class="two">
+        <view class="btn2 tap {{spellDone ? 'off' : ''}}" bindtap="hint">提示</view>
+        <view class="btn tap" bindtap="check">{{spellDone ? '继续' : '确定'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 结束 -->
+  <view wx:if="{{result}}" class="card res">
+    <block wx:if="{{result.empty}}">
+      <view class="big">{{result.mode === 'review' ? '今天没有要复习的词' : '今天没有新词要学'}}</view>
+      <view class="mute">{{result.mode === 'review' ? '学过的词到了复习的日子会出现在这里。' : (result.newN ? '今天的新词学完了，可以「再学一组」。' : '看视频时点字幕里的单词，「加入生词本」就有新词了。')}}</view>
+    </block>
+    <block wx:else>
+      <view class="big">背完 {{result.done}} 个</view>
+      <view class="mute">一次全对 {{result.right}} 个{{result.mode === 'review' ? '，记忆曲线已经按对错重新排好了' : '，明天开始按记忆曲线复习'}}</view>
+      <view wx:if="{{result.wrong.length}}" class="wrong">
+        <view class="b">这几个错过，明天还会再见：</view>
+        <view wx:for="{{result.wrong}}" wx:key="t" class="wr"><text class="b">{{item.t}}</text>  <text class="mute">{{item.m}}</text></view>
+      </view>
+    </block>
+    <view class="btn tap go" wx:if="{{result.due}}" data-m="review" bindtap="again">复习 {{result.due}} 个到期的词</view>
+    <view class="btn tap go" wx:elif="{{result.newToday}}" data-m="new" bindtap="again">学新词（今天还有 {{result.newToday}} 个）</view>
+    <view class="btn2 tap go" wx:elif="{{result.newN}}" data-m="more" bindtap="again">再学一组新词</view>
+    <view class="btn2 tap go" bindtap="back">回去</view>
+  </view>
+</view>

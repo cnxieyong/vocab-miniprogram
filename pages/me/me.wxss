@@ -1,0 +1,6 @@
+.stats { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 36rpx; }
+.stat { width: 48.5%; box-sizing: border-box; background: #fff; border-radius: 40rpx; padding: 36rpx; margin-bottom: 24rpx; display: flex; flex-direction: column; }
+.n { font-size: 80rpx; line-height: 1; font-weight: 800; }
+.l { color: #6c6e74; font-size: 28rpx; margin-top: 8rpx; }
+.stat.hl { background: #e8452c; color: #fff; }
+.stat.hl .l { color: #fff; opacity: .85; }

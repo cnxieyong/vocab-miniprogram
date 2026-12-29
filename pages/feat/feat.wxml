@@ -1,0 +1,17 @@
+<view class="pg" style="padding-top:{{top}}px">
+  <view class="h1">精选</view>
+  <view class="mute" style="margin-top:12rpx">Let's Learn English · Level 2，一课一课按顺序学</view>
+  <view class="items">
+    <view wx:for="{{list}}" wx:key="n" class="it tap" data-k="{{index}}" bindtap="copy">
+      <view class="num">{{item.n}}</view>
+      <view class="tx">
+        <view class="small">Level 2 · 第 {{item.n}} 课</view>
+        <view class="it-t">{{item.t}}</view>
+        <view class="mute">点一下复制网址</view>
+      </view>
+      <view class="more">›</view>
+    </view>
+  </view>
+  <view class="mute" style="margin-top:28rpx">小程序里打不开外部网站。点一课会复制这一课在 VOA Learning English 官网的网址，到浏览器里下载视频和字幕，再从首页「导入」。</view>
+  <view class="btn2 tap" style="margin-top:24rpx" bindtap="goImport">去首页导入</view>
+</view>

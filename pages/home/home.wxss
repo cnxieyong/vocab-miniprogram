@@ -1,0 +1,34 @@
+.hd { display: flex; align-items: center; justify-content: space-between; margin: 0 0 36rpx; }
+.logo { font-size: 60rpx; font-weight: 800; letter-spacing: -1rpx; }
+.acc { color: #e8452c; }
+.imp { min-height: 80rpx; }
+
+.hero { display: block; background: #fff; border-radius: 48rpx; overflow: hidden; }
+.pv { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; }
+.poster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.tag { position: absolute; top: 24rpx; right: 24rpx; background: #e8452c; color: #fff; font-size: 26rpx; font-weight: 800; padding: 8rpx 24rpx; border-radius: 99rpx; }
+.bar { height: 8rpx; background: #ecebe7; }
+.bar-i { height: 100%; background: #e8452c; }
+.ft { display: flex; align-items: center; padding: 28rpx 32rpx; }
+.ft-t { flex: 1; min-width: 0; font-size: 40rpx; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 24rpx; }
+.go { width: 104rpx; height: 104rpx; border-radius: 32rpx; background: #e8452c; display: flex; align-items: center; justify-content: center; flex: none; }
+
+.empty-card { padding: 40rpx 36rpx; }
+.h-empty { font-size: 44rpx; font-weight: 800; margin-bottom: 20rpx; }
+.steps { color: #6c6e74; font-size: 30rpx; line-height: 1.7; }
+.b { color: #17181b; font-weight: 600; }
+
+.items { display: flex; flex-direction: column; }
+.it { display: flex; align-items: center; background: #fff; border-radius: 40rpx; overflow: hidden; margin-bottom: 24rpx; }
+.it-pv { position: relative; width: 240rpx; height: 240rpx; flex: none; }
+.tx { flex: 1; min-width: 0; padding: 24rpx 28rpx; }
+.small { color: #e8452c; font-size: 26rpx; font-weight: 600; }
+.it-t { font-size: 34rpx; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more { width: 88rpx; text-align: center; color: #6c6e74; font-size: 44rpx; flex: none; }
+
+.pick { display: flex; align-items: center; justify-content: space-between; min-height: 104rpx; border-radius: 28rpx; background: #fde8e3; color: #e8452c; font-weight: 800; padding: 0 32rpx; margin-top: 20rpx; }
+.pick-n { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+
+.start { margin-top: 32rpx; min-height: 104rpx; font-size: 34rpx; }
+.btn.half { opacity: .55; }
+.wcard { display: flex; align-items: center; background: #fff; border-radius: 40rpx; margin-top: 28rpx; padding-right: 28rpx; }

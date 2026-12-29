@@ -1,0 +1,28 @@
+# ---- 密钥：一段都别提交 ----
+.env
+.env.*
+.secret*
+.secretkey*
+*secret*.txt
+config.local.js
+
+# ---- 本机临时产物 ----
+assets/downloads/
+assets/inbox/*
+!assets/inbox/把视频放这里.txt
+!assets/inbox/听写状态.txt
+assets/.cover.jpg
+.version
+.*.txt
+*.wav
+
+# ---- 依赖 ----
+node_modules/
+__pycache__/
+*.pyc
+
+# ---- 剪好的素材（体积大，不进仓库）----
+materials/
+
+# AI 密钥只随云函数部署
+cloudfunctions/transcribe/ai-secret.json

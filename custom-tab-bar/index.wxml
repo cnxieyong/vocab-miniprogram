@@ -1,0 +1,6 @@
+<view class="tabbar" wx:if="{{!hide}}">
+  <view wx:for="{{list}}" wx:key="url" class="tb {{sel === index ? 'on' : ''}}" data-i="{{index}}" bindtap="go">
+    <image class="ti" src="/assets/fr/{{item.i}}-{{sel === index ? 'acc' : 'mute'}}.svg" />
+    <text>{{item.t}}</text>
+  </view>
+</view>

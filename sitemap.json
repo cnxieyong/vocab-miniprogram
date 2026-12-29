@@ -1,0 +1,9 @@
+{
+  "desc": "个人自学小程序，不提供检索",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "*"
+    }
+  ]
+}

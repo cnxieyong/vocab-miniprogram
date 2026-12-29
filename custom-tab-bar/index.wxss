@@ -1,0 +1,4 @@
+.tabbar { position: fixed; left: 24rpx; right: 24rpx; bottom: calc(24rpx + env(safe-area-inset-bottom)); display: flex; background: #fff; border-radius: 48rpx; padding: 12rpx; box-shadow: 0 16rpx 60rpx rgba(0, 0, 0, .10); z-index: 30; }
+.tb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; font-size: 26rpx; font-weight: 600; color: #6c6e74; border-radius: 36rpx; padding: 12rpx 0; }
+.tb.on { color: #e8452c; background: #fde8e3; }
+.ti { width: 48rpx; height: 48rpx; }

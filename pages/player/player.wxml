@@ -1,0 +1,292 @@
+<view class="full">
+  <view class="stage" style="margin-top:{{status + 6}}px">
+    <view class="media">
+      <video id="v" class="vid" src="{{src}}" controls="{{false}}" show-center-play-btn="{{false}}"
+        show-fullscreen-btn="{{false}}" show-play-btn="{{false}}" enable-progress-gesture="{{false}}"
+        show-bottom-progress="{{false}}" object-fit="contain" autoplay="{{false}}"
+        bindtimeupdate="onTime" bindended="onEnded" bindpause="onPause" bindplay="onPlay"
+        bindloadedmetadata="onMeta" binderror="onErr"></video>
+      <view class="cap" wx:if="{{set.cap && lines[cur] && !(blind && !peek[cur]) && !hold[cur]}}">{{lines[cur].en}}</view>
+      <view class="mask {{set.glass ? 'glass' : ''}}" wx:if="{{set.mask}}" style="height:{{set.mH}}%;top:{{set.mPos / 100 * (100 - set.mH)}}%"></view>
+      <view class="back tap" bindtap="back"><image class="ico" src="/assets/fr/back-white.svg" /></view>
+    </view>
+    <view class="tools">
+      <scroll-view class="tscroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="trow">
+          <view wx:for="{{tools}}" wx:key="k" class="tl tap" data-k="{{item.k}}" bindtap="tool">
+            <image class="ico" src="/assets/fr/{{item.k}}-{{ton[item.k] ? 'acc' : 'ink'}}.svg" />
+            <text wx:if="{{set.lbl}}" class="{{ton[item.k] ? 'acc' : ''}}">{{item.t}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="tl tset tap" bindtap="openSet">
+        <image class="ico" src="/assets/fr/set-ink.svg" />
+        <text wx:if="{{set.lbl}}">设置</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="abbar" wx:if="{{ab.on}}">
+    <text class="ab-t">{{abTxt}}</text>
+    <view class="ab-l"><text>循环</text><switch color="#e8452c" checked="{{abLoop}}" bindchange="abLoopSw" style="transform:scale(.7)" /></view>
+    <view class="btn ab-b tap" bindtap="abPlay">播放</view>
+    <view class="ab-c tap" bindtap="abCancel">取消</view>
+  </view>
+
+  <scroll-view class="lines" scroll-y scroll-into-view="{{into}}" scroll-with-animation enhanced show-scrollbar="{{false}}">
+    <view wx:for="{{lines}}" wx:key="meta" wx:for-index="i" wx:for-item="l" id="ln{{i}}"
+      class="ln {{i === cur ? 'on' : ''}} {{(blind && !peek[i]) || hold[i] ? 'bl' : ''}} {{i === ab.a || i === ab.b ? 'abm' : ''}} {{ab.on && ab.a >= 0 && ab.b >= 0 && ((i >= ab.a && i <= ab.b) || (i >= ab.b && i <= ab.a)) ? 'inab' : ''}}"
+      data-i="{{i}}" bindtap="tapLine">
+      <view class="meta" wx:if="{{set.meta}}">{{l.meta}}{{noted[i] ? ' · 有笔记' : ''}}{{mine[i] ? ' · 已跟读' : ''}}</view>
+      <view class="en" wx:if="{{set.en}}"><text wx:for="{{l.ws}}" wx:for-index="j" class="w {{set.karaoke && i === cur && j === kIdx ? 'now' : ''}} {{set.kw && kwm[l.ks[j]] ? 'kw' : ''}}" data-i="{{i}}" data-j="{{j}}" catchtap="tapWord">{{item}}</text></view>
+      <view class="zh" wx:if="{{set.zh && l.zh}}">{{l.zh}}</view>
+      <view class="zh none" wx:elif="{{set.zh}}" catchtap="trAll">{{trBusy ? '正在翻译整课……' : '暂无译文 · 点这里翻译整课'}}</view>
+    </view>
+    <view class="pad"></view>
+  </scroll-view>
+
+  <!-- 底部控制台 -->
+  <view class="dock">
+    <block wx:if="{{mode !== 'fol'}}">
+      <view class="modes">
+        <view wx:for="{{modes}}" wx:key="k" class="md tap {{(item.k === 'blind' && blind) || sheet === item.k ? 'acc' : ''}}" data-k="{{item.k}}" bindtap="mode">
+          <image class="ico" src="/assets/fr/{{item.i}}-{{(item.k === 'blind' && blind) || sheet === item.k ? 'acc' : 'ink'}}.svg" />
+          <text>{{item.t}}</text>
+        </view>
+      </view>
+      <view class="seek">
+        <text>{{tNow}}</text>
+        <slider class="sl" min="0" max="{{seekMax}}" value="{{seekV}}" step="1" block-size="18"
+          activeColor="#e8452c" backgroundColor="#ecebe7" block-color="#e8452c" bindchanging="seeking" bindchange="seekTo" />
+        <text>{{tAll}}</text>
+      </view>
+      <view class="ctl">
+        <view class="cb tap" bindtap="loopOne"><image class="ico" src="/assets/fr/rep-{{set.loopOne ? 'acc' : 'ink'}}.svg" /></view>
+        <view class="cb"></view>
+        <view class="cb sk tap" bindtap="prev"><image class="ico" src="/assets/fr/prev-acc.svg" /></view>
+        <view class="cb pp tap" bindtap="toggle"><image class="ico" src="/assets/fr/{{playing ? 'pause' : 'play'}}-white.svg" /></view>
+        <view class="cb sk tap" bindtap="next"><image class="ico" src="/assets/fr/next-acc.svg" /></view>
+        <view class="cb sp tap" bindtap="speed">{{spdTxt}}</view>
+        <view class="cb tap" bindtap="toCur"><image class="ico" src="/assets/fr/list-ink.svg" /></view>
+      </view>
+    </block>
+
+    <!-- 跟读 -->
+    <view class="fol" wx:else>
+      <view class="ftop">
+        <view class="fb tap" bindtap="exitFol"><image class="ico" src="/assets/fr/back-ink.svg" /></view>
+        <text class="fpos">{{set.folAuto ? '自动' : '手动'}} · {{cur + 1}}/{{lines.length}}</text>
+        <view class="fb2 tap" bindtap="speed">{{spdTxt}}</view>
+        <view class="fb2 tap" bindtap="folMode">{{set.folAuto ? '切到手动' : '切到自动'}}</view>
+      </view>
+      <view class="score" wx:if="{{sc && sc.i === cur && !rec}}">
+        <view class="sc-top">
+          <view class="sc-n {{sc.lv}}">{{sc.score}}<text class="sc-u">分</text></view>
+          <view class="sc-sub"><text>准确 {{sc.acc}}</text><text>流利 {{sc.flu}}</text><text>完整 {{sc.com}}</text></view>
+        </view>
+        <view class="sc-ws"><text wx:for="{{sc.words}}" wx:key="index" class="sw2 {{item.c}}" data-k="{{item.k}}" bindtap="scoreWord">{{item.w}} </text></view>
+        <view class="sc-tip" wx:for="{{sc.tips}}" wx:key="index">{{item}}</view>
+      </view>
+      <view class="fhint" wx:else>{{scoring && !rec ? '正在打分……' : fHint}}</view>
+      <view class="fctl">
+        <view class="cb sk tap" bindtap="folPrev"><image class="ico" src="/assets/fr/prev-acc.svg" /></view>
+        <view class="cb pp sm tap" bindtap="folPlay"><image class="ico" src="/assets/fr/{{playing ? 'pause' : 'play'}}-white.svg" /></view>
+        <view class="cb mic {{rec ? 'rec' : ''}} tap" bindtap="mic"><image class="ico" src="/assets/fr/mic-white.svg" /></view>
+        <view class="cb sk tap {{mine[cur] ? '' : 'dis'}}" bindtap="playMine"><image class="ico" src="/assets/fr/ear-acc.svg" /></view>
+        <view class="cb sk tap" bindtap="folNext"><image class="ico" src="/assets/fr/next-acc.svg" /></view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- ================= 弹层 ================= -->
+<view class="shade" wx:if="{{sheet}}" bindtap="closeSheet" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop">
+    <view class="grab"></view>
+
+    <!-- 设置 -->
+    <block wx:if="{{sheet === 'set'}}">
+      <view class="sheet-t">设置</view>
+      <view class="box">
+        <view class="sw"><text>显示工具栏文字</text><switch color="#e8452c" checked="{{set.lbl}}" data-k="lbl" bindchange="swSet" /></view>
+        <view class="sw"><text>本句复读次数</text>
+          <view class="step">
+            <view class="stb tap" bindtap="repMinus">−</view>
+            <text class="stv">{{set.rep === 0 ? '无限' : set.rep + ' 遍'}}</text>
+            <view class="stb tap" bindtap="repPlus">＋</view>
+          </view>
+        </view>
+        <view class="sw"><text>整集循环</text><switch color="#e8452c" checked="{{set.loopAll}}" data-k="loopAll" bindchange="swSet" /></view>
+        <view class="sw"><text>跳过句子间的空白</text><switch color="#e8452c" checked="{{set.skip}}" data-k="skip" bindchange="swSet" /></view>
+        <view class="sw"><text>默认跟读模式</text><view class="btn2 small tap" bindtap="folDefault">{{set.folAuto ? '自动' : '手动'}}</view></view>
+      </view>
+      <view class="acts"><text class="b">快捷操作</text><view class="link tap" bindtap="qaReset">恢复默认</view></view>
+      <view class="mute">点按切换是否显示在工具栏上</view>
+      <view class="grid4">
+        <view wx:for="{{qaAll}}" wx:key="k" class="g4 tap {{item.on ? 'on' : ''}}" data-k="{{item.k}}" bindtap="qaToggle">
+          <image class="ico" src="/assets/fr/{{item.k}}-{{item.on ? 'acc' : 'ink'}}.svg" />
+          <text>{{item.t}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 字幕显示 -->
+    <block wx:if="{{sheet === 'disp'}}">
+      <view class="sheet-t">字幕显示</view>
+      <view class="sw"><text>句编号 / 时间</text><switch color="#e8452c" checked="{{set.meta}}" data-k="meta" bindchange="swSet" /></view>
+      <view class="sw"><text>逐词高亮</text><switch color="#e8452c" checked="{{set.karaoke}}" data-k="karaoke" bindchange="swSet" /></view>
+      <view class="sw"><text>原文</text><switch color="#e8452c" checked="{{set.en}}" data-k="en" bindchange="swSet" /></view>
+      <view class="sw"><text>译文</text><switch color="#e8452c" checked="{{set.zh}}" data-k="zh" bindchange="swSet" /></view>
+      <view class="sw"><text>视频上的字幕</text><switch color="#e8452c" checked="{{set.cap}}" data-k="cap" bindchange="swSet" /></view>
+    </block>
+
+    <!-- 视频蒙版 -->
+    <block wx:if="{{sheet === 'mask'}}">
+      <view class="sheet-t">视频字幕蒙版<view class="link tap" bindtap="maskReset">重置</view></view>
+      <view class="sw"><text>打开蒙版</text><switch color="#e8452c" checked="{{set.mask}}" data-k="mask" bindchange="swSet" /></view>
+      <view class="sw"><text>毛玻璃效果</text><switch color="#e8452c" checked="{{set.glass}}" data-k="glass" bindchange="swSet" /></view>
+      <view class="rng"><view class="rt"><text>位置</text><text class="acc">{{set.mPos}}%</text></view>
+        <slider min="0" max="100" value="{{set.mPos}}" activeColor="#e8452c" block-color="#e8452c" block-size="22" data-k="mPos" bindchanging="slideSet" bindchange="slideSet" />
+        <view class="rt mute"><text>顶部</text><text>底部</text></view></view>
+      <view class="rng"><view class="rt"><text>高度</text><text class="acc">{{set.mH}}%</text></view>
+        <slider min="5" max="60" value="{{set.mH}}" activeColor="#e8452c" block-color="#e8452c" block-size="22" data-k="mH" bindchanging="slideSet" bindchange="slideSet" />
+        <view class="rt mute"><text>5%</text><text>60%</text></view></view>
+    </block>
+
+    <!-- 延迟揭晓 -->
+    <block wx:if="{{sheet === 'delay'}}">
+      <view class="sheet-t">延迟揭晓</view>
+      <view class="mute">每句先模糊，播完后再过几秒才显示。逼自己先用耳朵听。</view>
+      <view class="sw"><text>打开延迟揭晓</text><switch color="#e8452c" checked="{{set.delay}}" data-k="delay" bindchange="swSet" /></view>
+      <view class="rng"><view class="rt"><text>播完后等待</text><text class="acc">{{set.dl}} 秒</text></view>
+        <slider min="0" max="5" step="0.5" value="{{set.dl}}" activeColor="#e8452c" block-color="#e8452c" block-size="22" data-k="dl" bindchanging="slideSet" bindchange="slideSet" /></view>
+    </block>
+
+    <!-- 讲解（AI 对话） -->
+    <block wx:if="{{sheet === 'exp'}}">
+      <view class="sheet-t">讲解<view class="link tap" wx:if="{{exp.log.length}}" bindtap="expClear">清空对话</view></view>
+      <view class="quote">{{lines[cur].en}}</view>
+      <view class="zhq" wx:if="{{lines[cur].zh}}">{{lines[cur].zh}}</view>
+      <scroll-view class="chat" scroll-y scroll-into-view="{{expInto}}" wx:if="{{exp.log.length || exp.busy}}">
+        <view wx:for="{{exp.log}}" wx:key="index" class="msg {{item.me ? 'me' : 'ai'}}"><rich-text nodes="{{item.html}}" /></view>
+        <view class="msg ai mute" wx:if="{{exp.busy}}">AI 正在想……</view>
+        <view id="expEnd" style="height:2rpx"></view>
+      </scroll-view>
+      <view class="btn tap {{exp.busy ? 'off' : ''}}" style="margin-top:20rpx" wx:if="{{!exp.log.length && !exp.busy}}" bindtap="expStart">AI 讲解这句话</view>
+      <view class="err" wx:if="{{exp.err}}">{{exp.err}}</view>
+      <view class="ask">
+        <input class="ask-i" value="{{exp.q}}" placeholder="问点什么，比如：这里为什么用 tracking？" confirm-type="send" bindinput="expInput" bindconfirm="expAsk" adjust-position="{{true}}" />
+        <view class="ask-b tap {{exp.busy ? 'off' : ''}}" bindtap="expAsk">发送</view>
+      </view>
+    </block>
+
+    <!-- 笔记 -->
+    <block wx:if="{{sheet === 'note'}}">
+      <view class="sheet-t">笔记<view class="link tap" bindtap="closeSheet">关闭</view></view>
+      <view class="quote">{{note.q}}</view>
+      <view class="acts" style="margin-top:20rpx"><text class="mute">支持 **加粗**、# 标题、- 列表</text><view class="link tap" bindtap="notePreview">{{note.view ? '编辑' : '预览'}}</view></view>
+      <textarea wx:if="{{!note.view}}" class="note-ta" value="{{note.t}}" maxlength="-1" placeholder="写下这句的用法、自己造的句子……" bindinput="noteInput" />
+      <view wx:else class="mdv"><rich-text nodes="{{note.html}}" /></view>
+      <view class="btn tap" style="margin-top:24rpx" bindtap="noteSave">保存</view>
+    </block>
+
+    <!-- 听写 -->
+    <block wx:if="{{sheet === 'dict'}}">
+      <view class="sheet-t">听写<view class="link tap" bindtap="dictShow">显示原文</view></view>
+      <view class="mute">第 {{cur + 1}} / {{lines.length}} 句</view>
+      <view class="dctl">
+        <view class="dc tap" bindtap="dictPrev"><image class="ico" src="/assets/fr/prev-acc.svg" /></view>
+        <view class="dc pp tap" bindtap="dictPlay"><image class="ico" src="/assets/fr/play-white.svg" /></view>
+        <view class="dc tap" bindtap="dictNext"><image class="ico" src="/assets/fr/next-acc.svg" /></view>
+        <view class="dc tap sp" bindtap="speed">{{spdTxt}}</view>
+      </view>
+      <view class="acts"><text class="b">默写</text>
+        <view class="row2"><view class="link tap" bindtap="dictHelp">辅助填词</view><view class="link tap {{dict.first ? 'acc' : 'mute2'}}" bindtap="dictFirst">首字母提示</view></view>
+      </view>
+      <view class="blanks">
+        <block wx:for="{{dict.items}}" wx:key="index" wx:for-index="k">
+          <view class="bk">
+            <text wx:if="{{item.pre}}">{{item.pre}}</text>
+            <input wx:if="{{item.a}}" class="bi {{item.c}}" style="width:{{item.w}}em" value="{{item.v}}" data-k="{{k}}" bindinput="dictInput"
+              placeholder="{{dict.first ? item.a[0] + '…' : ''}}" adjust-position="{{true}}" />
+            <text wx:if="{{item.suf}}">{{item.suf}}</text>
+          </view>
+        </block>
+      </view>
+      <view class="mute">{{dict.ans}}</view>
+      <view class="btn tap" style="margin-top:20rpx" bindtap="dictCheck">提交对比</view>
+    </block>
+  </view>
+</view>
+
+<!-- 点单词 -->
+<view class="shade" wx:if="{{word}}" bindtap="closeWord" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop">
+    <view class="grab"></view>
+    <view class="wcard">
+      <view class="wd">{{word.t || word.w}}</view>
+      <view class="mute" wx:if="{{word.ph}}">/{{word.ph}}/</view>
+      <view class="wm">{{word.loading ? '查询中……' : word.m}}</view>
+      <view class="mute" wx:if="{{word.has && word.stage}}">生词本里 · {{word.stage}}</view>
+      <view class="wai" wx:if="{{word.ai}}"><rich-text nodes="{{word.ai}}" /></view>
+      <view class="wai mute" wx:elif="{{word.aiBusy}}">AI 正在想……</view>
+    </view>
+    <view class="two">
+      <view class="btn2 tap" bindtap="sayWord">听发音</view>
+      <view class="btn2 tap" wx:if="{{!word.ai}}" bindtap="wordAi">AI 释义</view>
+      <view class="btn tap {{word.has ? 'off' : ''}}" bindtap="addWord">{{word.has ? '已在生词本' : '加入生词本'}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- ================= 整页：编辑导出 ================= -->
+<view class="sub" wx:if="{{sub === 'edit'}}" style="padding-top:{{status + 10}}px">
+  <view class="subhd">
+    <view class="sq tap" bindtap="closeSub"><image class="ico" src="/assets/fr/back-acc.svg" /></view>
+    <view class="subt">编辑导出</view>
+    <view class="sq tap" bindtap="edExport"><text class="acc b">复制</text></view>
+  </view>
+  <view class="segs">
+    <view class="seg {{ed.v === 'en' ? 'on' : ''}} tap" data-v="en" bindtap="edSeg">原文</view>
+    <view class="seg {{ed.v === 'bi' ? 'on' : ''}} tap" data-v="bi" bindtap="edSeg">双语</view>
+    <view class="seg {{ed.v === 'zh' ? 'on' : ''}} tap" data-v="zh" bindtap="edSeg">仅译文</view>
+  </view>
+  <input class="search" placeholder="搜索原文或译文" value="{{ed.q}}" bindinput="edSearch" />
+  <view class="btn2 tap" wx:if="{{ed.noZh}}" style="margin-top:20rpx" bindtap="trAll">{{trBusy ? '正在翻译……' : '一键翻译没有译文的句子'}}</view>
+  <view wx:for="{{ed.list}}" wx:key="i" class="ed">
+    <view class="edh">
+      <text class="edm">{{item.meta}}</text>
+      <view class="eb tap" data-i="{{item.i}}" bindtap="edPlay"><image class="ico" src="/assets/fr/play-acc.svg" /></view>
+      <view class="eb tap" data-i="{{item.i}}" bindtap="edCopy"><text class="mute">复制</text></view>
+      <view class="eb tap" data-i="{{item.i}}" bindtap="edEdit"><image class="ico" src="/assets/fr/dict-ink.svg" /></view>
+    </view>
+    <block wx:if="{{ed.edit === item.i}}">
+      <textarea class="eta" value="{{ed.en}}" auto-height maxlength="-1" bindinput="edEn" />
+      <textarea class="eta" value="{{ed.zh}}" auto-height maxlength="-1" placeholder="译文" bindinput="edZh" />
+      <view class="two"><view class="btn2 tap" bindtap="edCancel">取消</view><view class="btn tap" bindtap="edSave">保存</view></view>
+    </block>
+    <block wx:else>
+      <view class="ede" wx:if="{{ed.v !== 'zh'}}">{{item.en}}</view>
+      <view class="edz" wx:if="{{ed.v !== 'en'}}">{{item.zh || '暂无译文'}}</view>
+    </block>
+  </view>
+</view>
+
+<!-- ================= 整页：重点词汇 ================= -->
+<view class="sub" wx:if="{{sub === 'vocab'}}" style="padding-top:{{status + 10}}px">
+  <view class="subhd">
+    <view class="sq tap" bindtap="closeSub"><image class="ico" src="/assets/fr/back-acc.svg" /></view>
+    <view class="subt">重点词汇</view>
+    <view></view>
+  </view>
+  <view class="sw"><text>生词本里的词在字幕里着色</text><switch color="#e8452c" checked="{{set.kw}}" data-k="kw" bindchange="swSet" /></view>
+  <view class="h2">本课出现的生词 · {{vlist.length}}</view>
+  <view wx:if="{{!vlist.length}}" class="mute" style="text-align:center;padding:40rpx 0">还没有。学习时点当前句里的单词，加进生词本，这里就会列出本课出现过的。</view>
+  <view wx:for="{{vlist}}" wx:key="w" class="vw">
+    <view class="vw-l tap" data-w="{{item.w}}" bindtap="vocabSay">
+      <view><text class="vw-w">{{item.w}}</text><text class="mute" wx:if="{{item.ph}}">  /{{item.ph}}/</text></view>
+      <view class="mute">{{item.m || '（还没查到意思）'}}</view>
+    </view>
+    <view class="eb tap" data-w="{{item.w}}" bindtap="vocabRemove"><image class="ico" src="/assets/fr/vocab-acc.svg" /></view>
+  </view>
+</view>

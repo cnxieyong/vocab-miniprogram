@@ -1,0 +1,32 @@
+.due { margin-top: 32rpx; padding: 40rpx; border-radius: 48rpx; background: #17181b; color: #f4f4f1; }
+.due-hd { display: flex; align-items: center; justify-content: space-between; }
+.due-t1 { font-size: 44rpx; font-weight: 800; }
+.plan { font-size: 26rpx; opacity: .75; }
+.nums { display: flex; margin: 28rpx 0 32rpx; }
+.num { flex: 1; display: flex; flex-direction: column; }
+.due-n { font-size: 80rpx; line-height: 1; font-weight: 800; }
+.due-t { opacity: .75; font-size: 26rpx; margin-top: 8rpx; }
+.sub-t { opacity: .7; font-size: 26rpx; text-align: center; margin-top: 16rpx; }
+.cv { margin-top: 28rpx; background: #fff; border-radius: 48rpx; padding: 36rpx 32rpx; }
+.cv-t { font-size: 36rpx; font-weight: 800; margin-bottom: 8rpx; }
+.cv-t2 { font-size: 30rpx; font-weight: 800; margin-top: 32rpx; }
+.lad { display: flex; align-items: flex-end; gap: 8rpx; height: 260rpx; margin-top: 20rpx; }
+.lad.wk { height: 200rpx; }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.cn { font-size: 24rpx; font-weight: 800; min-height: 34rpx; }
+.cb { width: 70%; border-radius: 10rpx 10rpx 4rpx 4rpx; background: #f3a493; min-height: 4rpx; }
+.cb.nw { background: #c9c7c1; }
+.cb.dn { background: #1f8a4c; }
+.cb.wb { background: #e8452c; }
+.cl { font-size: 22rpx; color: #6c6e74; margin-top: 8rpx; white-space: nowrap; }
+.h2r { display: flex; align-items: center; justify-content: space-between; }
+.link { font-size: 28rpx; color: #e8452c; font-weight: 600; }
+.row { display: flex; align-items: center; gap: 20rpx; padding: 28rpx 8rpx; border-bottom: 2rpx solid #e4e2dd; }
+.row-l { flex: 1; min-width: 0; }
+.w { font-size: 36rpx; font-weight: 800; }
+.m { font-size: 30rpx; margin-top: 4rpx; }
+.e { font-size: 26rpx; color: #6c6e74; margin-top: 6rpx; }
+.nq { font-size: 30rpx; font-weight: 600; }
+.d { font-size: 24rpx; color: #6c6e74; flex: none; max-width: 220rpx; text-align: right; }
+.d.now { color: #e8452c; font-weight: 600; }
+.empty { color: #6c6e74; text-align: center; padding: 40rpx 0; }

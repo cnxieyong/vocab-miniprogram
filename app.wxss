@@ -1,0 +1,29 @@
+/* ================= 逐句跟读 =================
+ * 配色照搬 index.html：米白底 #f4f4f1，白卡片，黑字 #17181b，灰字 #6c6e74，
+ * 朱红 #e8452c 是唯一强调色，浅红 #fde8e3 做次要按钮底。尺寸 = 网页 px × 2 rpx。
+ */
+page {
+  background: #f4f4f1;
+  color: #17181b;
+  font-size: 32rpx;
+  line-height: 1.5;
+  font-family: Figtree, -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+}
+
+.pg { min-height: 100vh; box-sizing: border-box; padding: 0 32rpx 240rpx; }
+.h1 { font-size: 68rpx; line-height: 1.05; font-weight: 800; }
+.h2 { font-size: 40rpx; font-weight: 800; margin: 48rpx 0 24rpx; }
+.mute { color: #6c6e74; font-size: 28rpx; }
+.ico { width: 48rpx; height: 48rpx; display: block; flex: none; }
+
+.btn { display: flex; align-items: center; justify-content: center; min-height: 88rpx; border-radius: 24rpx; background: #e8452c; color: #fff; font-weight: 800; padding: 0 40rpx; }
+.btn2 { display: flex; align-items: center; justify-content: center; min-height: 88rpx; border-radius: 24rpx; background: #fde8e3; color: #e8452c; font-weight: 800; padding: 0 32rpx; }
+.btn.off, .btn2.off { opacity: .35; }
+.tap:active { opacity: .7; }
+
+/* 弹层（网页里的 .shade / .sheet） */
+.shade { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0, 0, 0, .42); z-index: 100; display: flex; align-items: flex-end; }
+.sheet { width: 100%; max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #fff; border-radius: 56rpx 56rpx 0 0; padding: 20rpx 40rpx calc(44rpx + env(safe-area-inset-bottom)); }
+.grab { width: 80rpx; height: 10rpx; border-radius: 18rpx; background: #e4e2dd; margin: 0 auto 24rpx; }
+.sheet-t { display: flex; align-items: center; justify-content: space-between; font-size: 52rpx; font-weight: 800; margin: 8rpx 0 24rpx; }
+.sw { display: flex; align-items: center; justify-content: space-between; min-height: 104rpx; }

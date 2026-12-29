@@ -1,0 +1,72 @@
+<view class="pg" style="padding-top:{{top}}px">
+  <view class="hd">
+    <view class="logo">逐句<text class="acc">跟读</text></view>
+    <view class="btn2 tap imp" bindtap="openImp">＋ 导入</view>
+  </view>
+
+  <!-- 最近学习 -->
+  <view wx:if="{{hero}}" class="hero tap" data-id="{{hero.id}}" bindtap="open" bindlongpress="more">
+    <view class="pv">
+      <image class="poster" src="{{hero.cover || '/assets/fr/thumb.svg'}}" mode="aspectFill" />
+      <view class="tag">最近学习</view>
+    </view>
+    <view class="bar"><view class="bar-i" style="width:{{hero.pct}}%"></view></view>
+    <view class="ft">
+      <view class="ft-t">{{hero.title}}</view>
+      <view class="go"><image class="ico" src="/assets/fr/play-white.svg" /></view>
+    </view>
+  </view>
+
+  <!-- 还没有材料 -->
+  <view wx:else class="hero empty-card">
+    <view class="h-empty">还没有材料</view>
+    <view class="steps">
+      <view>1. 视频放在<text class="b">手机相册</text>里，或发到微信聊天；<text class="b">.srt 字幕</text>发到微信（发给「文件传输助手」最方便）</view>
+      <view>2. 点右上角「＋ 导入」，先选视频，再选字幕</view>
+      <view>3. 字幕里如果是中英双行，会自动拆成原文和译文</view>
+    </view>
+    <view class="btn tap" style="margin-top:28rpx" bindtap="openImp">现在导入</view>
+  </view>
+
+  <!-- 背单词提醒：今天有词要背才显示 -->
+  <view wx:if="{{ws.due || ws.newToday}}" class="wcard tap" bindtap="goWords">
+    <view class="tx">
+      <view class="small">背单词</view>
+      <view class="it-t">{{ws.due ? '今天 ' + ws.due + ' 个词该复习了' : '今天还有 ' + ws.newToday + ' 个新词'}}</view>
+      <view class="mute">{{ws.due && ws.newToday ? '复习完还有 ' + ws.newToday + ' 个新词 · ' : ''}}按记忆曲线安排</view>
+    </view>
+    <view class="go"><image class="ico" src="/assets/fr/play-white.svg" /></view>
+  </view>
+
+  <block wx:if="{{list.length}}">
+    <view class="h2">最近导入</view>
+    <view class="items">
+      <view wx:for="{{list}}" wx:key="id" class="it tap" data-id="{{item.id}}" bindtap="open" bindlongpress="more">
+        <view class="it-pv"><image class="poster" src="{{item.cover || '/assets/fr/thumb.svg'}}" mode="aspectFill" /></view>
+        <view class="tx">
+          <view class="small">{{item.group}}</view>
+          <view class="it-t">{{item.title}}</view>
+          <view class="mute">{{item.n}} 句 · 已练 {{item.pct}}%</view>
+        </view>
+        <view class="more">›</view>
+      </view>
+    </view>
+    <view class="mute" style="margin-top:28rpx">长按一份材料可以删除。</view>
+  </block>
+</view>
+
+<!-- 导入弹层 -->
+<view class="shade" wx:if="{{imp}}" bindtap="closeImp" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop">
+    <view class="grab"></view>
+    <view class="sheet-t">导入材料</view>
+    <view class="mute">视频可以从相册或微信聊天里选；字幕（.srt）从微信聊天里选，手机里的字幕文件先发给「文件传输助手」。中英双行的字幕会自动拆成原文和译文。</view>
+    <view class="pick tap" bindtap="pickVideo">
+      <text>视频（相册 / 聊天）</text><text class="mute pick-n">{{vName || '未选择'}}</text>
+    </view>
+    <view class="pick tap" bindtap="pickSub">
+      <text>字幕（聊天里的 .srt）</text><text class="mute pick-n">{{sName || '未选择'}}</text>
+    </view>
+    <view class="btn tap start {{vName && sName ? '' : 'half'}}" bindtap="start">{{!vName ? '先选视频' : !sName ? '再选字幕' : '开始学习'}}</view>
+  </view>
+</view>
